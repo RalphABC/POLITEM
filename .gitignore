@@ -1,6 +1,31 @@
+# Python
 .venv/
 __pycache__/
 *.pyc
-.env
-data/actas_demo.db
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+*.egg-info/
+# Entorno y secretos
+.env
+*.pem
+*.key
+# Datos reales (NUNCA subir exportaciones reales de eSByE)
+data/real/*
+!data/real/.gitkeep
+*.sqlite3
+# Modelos y artefactos locales
+models/
+.ollama/
+# Salidas generadas
+var/
+informes_generados/
+# Editor / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

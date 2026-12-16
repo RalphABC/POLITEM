@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b5c3b">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <title>{% block titulo %}POLITEM{% endblock %}</title>
+</head>
+<body>
+  <header class="barra"><strong>POLITEM</strong> <span>Control de bienes por custodio</span></header>
+  <main>{% block contenido %}{% endblock %}</main>
+  <script src="/static/js/sw-register.js" defer></script>
+</body>
+</html>

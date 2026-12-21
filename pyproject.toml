@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "politem"
-version = "0.1.0"
+version = "0.2.0"
 description = "Sistema web con IA verificable (RAG) para el control de bienes por custodio - ESPOCH"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 dependencies = [
   "fastapi>=0.110",
   "uvicorn[standard]>=0.29",
@@ -23,28 +23,38 @@ dependencies = [
   "openpyxl>=3.1",
   "httpx>=0.27",
   "python-docx>=1.1",
+  "itsdangerous>=2.1",
+  "numpy>=1.26",
+  "qrcode>=7.4",
+  "pyhanko>=0.25",
+  "pyhanko-certvalidator>=0.26",
+  "fpdf2>=2.7",
 ]
+
+[project.scripts]
+politem = "politem.cli:main"
 
 [project.optional-dependencies]
 rag = ["sentence-transformers>=3.0"]
-firma = ["pyhanko>=0.25", "pyhanko-certvalidator>=0.26", "qrcode>=7.4"]
 pdf = ["weasyprint>=61"]
-dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.4", "httpx>=0.27"]
+pgtest = ["pixeltable-pgserver>=0.2"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.4", "httpx>=0.27", "pyotp>=2.9", "pillow>=10"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 markers = [
   "integration: requiere PostgreSQL+pgvector (docker compose up db)",
   "security: pruebas de aislamiento y control de acceso",
 ]
 
 [tool.ruff]
+target-version = "py310"
 line-length = 100
 src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["E501"]
+ignore = ["E501", "E702", "B008"]

@@ -1,0 +1,26 @@
+<div id="tabla-bienes">
+  <form class="filtros" hx-get="{{ base }}" hx-target="#tabla-bienes" hx-swap="outerHTML" hx-trigger="input delay:300ms from:find input, change from:find select">
+    <input type="search" name="texto" value="{{ texto }}" placeholder="Buscar por código, descripción, serie u observación" aria-label="Buscar">
+    <select name="estado" aria-label="Estado"><option value="">Todos los estados</option>{% for e in estados %}<option {% if e==estado %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+    <select name="situacion" aria-label="Situación"><option value="">Toda situación</option>{% for e in situaciones %}<option {% if e==situacion %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+  </form>
+  <div class="tabla-scroll"><table>
+    <thead><tr><th>Código</th><th>Descripción</th><th>Estado</th><th>Situación</th><th>Ubicación</th><th>Constatación</th>{% if user.rol == 'custodio' %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for b in bienes %}
+      <tr><td data-l="Código"><code>{{ b.codigo }}</code></td><td data-l="Descripción">{{ b.descripcion }}<small>{{ b.marca }} {{ b.modelo }}</small></td>
+        <td data-l="Estado"><span class="chip e-{{ b.estado|lower }}">{{ b.estado }}</span></td>
+        <td data-l="Situación">{{ b.situacion }}</td><td data-l="Ubicación">{{ b.ubicacion }}</td>
+        <td data-l="Constatación">{{ b.resultado_constatacion }}<small>{{ b.fecha_ultima_constatacion|fecha }}</small></td>
+        {% if user.rol == 'custodio' %}<td><details class="sinuso"><summary>Sin uso</summary>
+          <form method="post" action="/mis-bienes/{{ b.codigo }}/sin-uso"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <input name="motivo" placeholder="Motivo (opcional)" maxlength="200"><button class="btn chico">Reportar</button></form></details></td>{% endif %}
+      </tr>
+    {% else %}<tr><td colspan="7" class="vacio">No hay bienes que coincidan.</td></tr>{% endfor %}
+    </tbody></table></div>
+  <div class="paginacion"><span>{{ total }} bienes · página {{ pagina }} de {{ paginas }}</span>
+    <span>
+    {% if pagina > 1 %}<a href="#" hx-get="{{ base }}?pagina={{ pagina-1 }}&texto={{ texto|urlencode }}&estado={{ estado|urlencode }}&situacion={{ situacion|urlencode }}" hx-target="#tabla-bienes" hx-swap="outerHTML">‹ Anterior</a>{% endif %}
+    {% if pagina < paginas %}<a href="#" hx-get="{{ base }}?pagina={{ pagina+1 }}&texto={{ texto|urlencode }}&estado={{ estado|urlencode }}&situacion={{ situacion|urlencode }}" hx-target="#tabla-bienes" hx-swap="outerHTML">Siguiente ›</a>{% endif %}
+    </span></div>
+</div>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Configurar TOTP{% endblock %}
+{% block contenido %}
+<section class="tarjeta estrecha">
+  <h1>Configure su segundo factor</h1>
+  <p>Las cuentas de administrador exigen un código TOTP. Escanee el QR con una aplicación autenticadora y escriba el código generado.</p>
+  <img class="qr" src="{{ qr }}" alt="Código QR para la aplicación autenticadora" width="220" height="220">
+  <p class="suave">Si no puede escanear: <code>{{ secreto }}</code></p>
+  <form method="post" action="/mfa/configurar">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Código de 6 dígitos<input name="codigo" required inputmode="numeric" autocomplete="one-time-code"></label>
+    <button class="btn">Confirmar y entrar</button>
+  </form>
+</section>
+{% endblock %}

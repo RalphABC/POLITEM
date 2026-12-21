@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Informe #{{ inf.id }}{% endblock %}
+{% block contenido %}
+{% set v = inf.validacion %}
+<p><a href="{{ '/mis-bienes' if user.rol=='custodio' else '/custodios/' ~ cust.id }}">‹ Volver</a></p>
+<div class="cabecera-informe">
+  <h1>Informe #{{ inf.id }} <small class="suave">{{ TIPOS[inf.tipo] }}</small></h1>
+  <div class="insignias">
+    {% if v.ok %}<span class="chip e-bueno" title="Citas, cifras y bienes críticos verificados">✔ Fundamentado</span>{% else %}<span class="chip e-malo">⚠ Con observaciones</span>{% endif %}
+    {% if v.respaldo_plantilla %}<span class="chip e-regular" title="{{ v.aviso }}">Respaldo: plantilla</span>{% endif %}
+    {% if inf.estado == 'revisado' %}<span class="chip e-bueno">Revisado por una persona</span>{% else %}<span class="chip">Borrador · pendiente de revisión</span>{% endif %}
+  </div>
+</div>
+<div class="acciones">
+  {% if user.rol != 'custodio' and inf.estado != 'revisado' %}<form method="post" action="/informes/{{ inf.id }}/revisar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Marcar como revisado</button></form>{% endif %}
+  <a class="btn secundario" href="/informes/{{ inf.id }}/descargar.docx">Descargar Word</a>
+  <a class="btn secundario" href="/informes/{{ inf.id }}/descargar.pdf">Descargar PDF</a>
+  <button class="btn secundario" data-imprimir>Imprimir</button>
+</div>
+<div class="pestanas" role="tablist">
+  <button role="tab" data-tab="t-informe" aria-selected="true">Informe</button>
+  <button role="tab" data-tab="t-evid">Evidencias ({{ inf.evidencias|length }})</button>
+  <button role="tab" data-tab="t-traza">Trazabilidad</button>
+  <button role="tab" data-tab="t-firma">Firma</button>
+</div>
+<section id="t-informe" class="panel tarjeta" data-informe="{{ inf.id }}"><article class="informe-texto">{{ cuerpo|safe }}</article>
+  <aside id="evidencia-detalle" class="evidencia" aria-live="polite"><p class="suave">Pulse un código de bien para ver su evidencia.</p></aside></section>
+<section id="t-evid" class="panel tarjeta" hidden>
+  <div class="tabla-scroll"><table><thead><tr><th>Código</th><th>Descripción</th><th>Estado</th><th>Situación</th><th>Valor en libros</th><th>Citado</th></tr></thead><tbody>
+  {% for e in inf.evidencias %}<tr><td><a class="cita" href="#ev-{{ e.codigo }}" data-cod="{{ e.codigo }}">{{ e.codigo }}</a></td><td>{{ e.descripcion }}</td>
+    <td><span class="chip e-{{ e.estado|lower }}">{{ e.estado }}</span></td><td>{{ e.situacion }}</td><td>{{ e.valor_libros|usd }}</td><td>{{ '✔' if e.citado else '·' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section id="t-traza" class="panel tarjeta" hidden>
+  <h2>Fundamentación</h2>
+  <ul class="lista">
+    <li>Citas verificadas: <strong>{{ v.citas|length }}</strong>; inexistentes: <strong>{{ v.citas_inexistentes|length }}</strong></li>
+    <li>Cifras no verificadas: <strong>{{ v.cifras_no_verificadas|length }}</strong>; cantidades no verificadas: <strong>{{ v.conteos_no_verificados|length }}</strong></li>
+    <li>Bienes críticos omitidos: <strong>{{ v.criticos_omitidos|length }}</strong></li>
+    <li>Intentos de generación: {{ v.intentos }}{% if v.respaldo_plantilla %} · se usó la plantilla de respaldo ({{ v.aviso }}){% endif %}</li>
+    {% if v.observaciones_sospechosas %}<li>Observaciones con posibles instrucciones ocultas (omitidas del contexto): {% for c in v.observaciones_sospechosas %}<code>{{ c }}</code> {% endfor %}</li>{% endif %}
+  </ul>
+  <h2>Cifras verificadas (calculadas por el sistema)</h2>
+  <div class="tabla-scroll"><table><tbody>
+    <tr><th>Fecha de corte</th><td>{{ inf.cifras.fecha_corte }}</td></tr><tr><th>Total de bienes</th><td>{{ inf.cifras.total_bienes }}</td></tr>
+    <tr><th>Valor de adquisición</th><td>{{ inf.cifras.valor_adquisicion|usd }}</td></tr><tr><th>Depreciación acumulada</th><td>{{ inf.cifras.depreciacion_acumulada|usd }}</td></tr>
+    <tr><th>Valor en libros</th><td>{{ inf.cifras.valor_libros|usd }}</td></tr></tbody></table></div>
+  <h2>Operación</h2>
+  <ul class="lista"><li>Proveedor / modelo: {{ inf.proveedor }} · {{ inf.modelo }}</li>
+    <li>Tiempos: recuperación {{ inf.tiempos.recuperacion_ms }} ms · generación {{ inf.tiempos.generacion_ms }} ms · total {{ inf.tiempos.total_ms }} ms</li>
+    <li>Generado: {{ inf.creado_en|fecha }}{% if inf.revisado_en %} · Revisado: {{ inf.revisado_en|fecha }}{% endif %}</li>
+    {% if inf.pdf_sha256 %}<li>SHA-256 del PDF emitido: <code>{{ inf.pdf_sha256 }}</code></li>{% endif %}</ul>
+</section>
+<section id="t-firma" class="panel" hidden>
+  <div class="dos">
+  <div class="tarjeta"><h2>Modo A · FirmaEC</h2>
+    <ol class="pasos"><li><a href="/informes/{{ inf.id }}/descargar.pdf">Descargue el PDF</a> emitido por el sistema.</li><li>Fírmelo con la aplicación FirmaEC.</li><li>Suba aquí el PDF firmado: se validan integridad, cadena, identidad y que corresponda al PDF emitido.</li></ol>
+    <form method="post" action="/informes/{{ inf.id }}/firma/a" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="file" name="pdf" accept="application/pdf" required><button class="btn">Validar PDF firmado</button></form></div>
+  <div class="tarjeta"><h2>Modo B · Firma manuscrita en el celular</h2>
+    <p class="suave">Contingencia si FirmaEC no está disponible. No se asume equivalencia jurídica con la firma electrónica; la aprobación la hace un revisor.</p>
+    {% if nuevo_b %}<div class="qrbox"><img class="qr" src="{{ nuevo_b.qr }}" alt="QR de firma" width="200" height="200">
+      <p>Escanee con el celular o abra:<br><code class="url">{{ nuevo_b.url }}</code></p>
+      <p>Código de verificación: <strong class="codigo">{{ nuevo_b.otp }}</strong><br><small class="suave">Válido {{ nuevo_b.minutos }} minutos, un solo uso. El celular debe poder abrir esta dirección (misma red o HTTPS).</small></p></div>
+    {% else %}<form method="post" action="/informes/{{ inf.id }}/firma/b"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Generar enlace y QR de un solo uso</button></form>{% endif %}
+  </div></div>
+  {% for f in firmas %}
+  <div class="tarjeta"><h3>Firma #{{ f.id }} · Modo {{ f.modo }} <span class="chip {{ 'e-bueno' if f.estado in ('validada','aprobada') else ('e-malo' if f.estado=='rechazada' else 'e-regular') }}">{{ f.estado|replace('_',' ') }}</span></h3>
+    {% if f.modo == 'A' %}<ul class="lista"><li>Integridad: {{ '✔' if f.datos.integridad else '✘' }} · Firma válida: {{ '✔' if f.datos.firma_valida else '✘' }} · Coincide con el PDF emitido: {{ '✔' if f.datos.hash_coincide else '✘' }}</li>
+      <li>Cadena confiable: {{ '✔' if f.datos.cadena_confiable else '✘' }} · Identidad coincide: {{ '✔' if f.datos.identidad_coincide else '✘' }}</li>
+      <li>Firmante: {{ f.datos.firmante or '—' }}</li>{% for n in f.datos.notas %}<li class="suave">{{ n }}</li>{% endfor %}</ul>
+    {% elif f.imagen %}<img class="trazo" src="/firmas/{{ f.id }}/trazo.png" alt="Trazo de la firma" width="300">
+      <ul class="lista"><li>IP {{ f.datos.ip }} · {{ f.datos.autenticacion }} · {{ f.datos.momento }}</li><li>SHA-256 PDF: <code>{{ f.datos.sha256_pdf[:24] }}…</code></li></ul>
+    {% else %}<p class="suave">Esperando la firma en el celular (vence {{ f.token_expira|fecha }}).</p>{% endif %}
+    {% if f.estado == 'en_revision' and user.rol != 'custodio' %}
+    <form method="post" action="/firmas/{{ f.id }}/revisar" class="fila"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="nota" placeholder="Nota del revisor (p. ej., coincide con la cédula)" maxlength="300">
+      <button class="btn" name="decision" value="aprobar">Aprobar</button><button class="btn secundario" name="decision" value="rechazar">Rechazar</button></form>{% endif %}
+  </div>{% endfor %}
+</section>
+{% endblock %}

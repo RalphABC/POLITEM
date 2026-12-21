@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Mis bienes{% endblock %}
+{% block contenido %}
+<h1>Mis bienes asignados</h1>
+<p class="suave">Información de la exportación de eSByE a su nombre. Solo usted y la Unidad de Bienes pueden verla; cada consulta queda registrada.</p>
+{% include "_kpis.html" %}
+{% if avisos %}
+<section class="tarjeta">
+  <h2>Fechas de entrega y devolución</h2>
+  <ul class="lista">{% for a in avisos %}
+    <li><span class="chip {{ 'e-malo' if a.vencido else 'e-regular' }}">{{ 'Vencido' if a.vencido else 'Próximo' }}</span>
+      <code>{{ a.bien.codigo }}</code> {{ a.bien.descripcion }} — devolución {{ a.bien.fecha_devolucion|fecha }}
+      ({% if a.vencido %}hace {{ -a.dias }} días{% else %}en {{ a.dias }} días{% endif %})</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+<section class="tarjeta">
+  <h2>Consultar o generar un informe</h2>
+  <form method="post" action="/informes" class="fila">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="custodio_id" value="{{ user.id }}">
+    <select name="tipo" aria-label="Tipo de informe">{% for k, v in TIPOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <input name="pregunta" maxlength="300" placeholder="Si elige «Consulta», escriba su pregunta (ej.: ¿qué equipos tengo dañados?)">
+    <button class="btn">Generar</button>
+  </form>
+</section>
+<section class="tarjeta">
+  <h2>Listado de bienes</h2>
+  <div id="tabla-bienes" hx-get="{{ base }}" hx-trigger="load" hx-swap="outerHTML">Cargando…</div>
+</section>
+{% if informes %}<section class="tarjeta"><h2>Mis informes recientes</h2>
+  <ul class="lista">{% for i in informes %}<li><a href="/informes/{{ i.id }}">{{ TIPOS[i.tipo] }}</a> <small>{{ i.creado_en|fecha }} · {{ 'revisado' if i.estado=='revisado' else 'borrador' }}</small></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

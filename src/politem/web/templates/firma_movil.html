@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Firma{% endblock %}
+{% block contenido %}
+<section class="tarjeta estrecha centro">
+{% if listo %}
+  <h1>✔ Firma registrada</h1><p>Su firma quedó registrada con fecha, IP y huella del documento. Un revisor de la Unidad de Bienes la verificará.</p>
+{% elif not valido %}
+  <h1>Enlace no válido</h1><p>El enlace venció, ya fue usado o no existe. Solicite uno nuevo en el sistema.</p>
+{% else %}
+  <h1>Firme aquí</h1>
+  <p class="suave">Dibuje su firma con el dedo dentro del recuadro. Girar el celular a horizontal da más espacio.</p>
+  <form method="post" action="/f/{{ token }}" id="form-firma">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="trazo_b64" id="trazo_b64">
+    <canvas id="lienzo" class="lienzo" width="600" height="240" aria-label="Recuadro de firma"></canvas>
+    {% if not con_sesion %}<label>Código de verificación (6 dígitos)<input name="otp" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}"></label>{% endif %}
+    <div class="fila"><button type="button" class="btn secundario" id="limpiar">Borrar</button><button class="btn" id="enviar">Registrar firma</button></div>
+  </form>
+{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}{% if valido and not listo %}<script src="/static/js/firma.js"></script>{% endif %}{% endblock %}

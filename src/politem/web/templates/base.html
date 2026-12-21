@@ -4,13 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b5c3b">
-  <link rel="manifest" href="/static/manifest.webmanifest">
+  <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false}'>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-192.png">
   <link rel="stylesheet" href="/static/css/app.css">
-  <title>{% block titulo %}POLITEM{% endblock %}</title>
+  <title>{% block titulo %}POLITEM{% endblock %} · POLITEM</title>
 </head>
-<body>
-  <header class="barra"><strong>POLITEM</strong> <span>Control de bienes por custodio</span></header>
-  <main>{% block contenido %}{% endblock %}</main>
-  <script src="/static/js/sw-register.js" defer></script>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+<header class="barra">
+  <a class="marca" href="/"><img src="/static/img/icon.svg" alt="" width="30" height="30"><span>POLITEM<small>Control de bienes por custodio</small></span></a>
+  {% if user %}
+  <button class="burger" aria-label="Menú" data-toggle-nav>☰</button>
+  <nav id="nav">
+    {% if user.rol == 'custodio' %}
+      <a href="/mis-bienes">Mis bienes</a><a href="/informes">Mis informes</a>
+    {% else %}
+      <a href="/custodios">Custodios</a><a href="/informes">Informes</a><a href="/sin-uso">Sin uso</a><a href="/importar">Importar</a>
+    {% endif %}
+    {% if user.rol == 'admin' %}<a href="/admin">Sistema</a><a href="/admin/auditoria">Auditoría</a>{% endif %}
+    <span class="usuario">{{ user.nombre }} <em>{{ ROLES[user.rol] }}</em></span>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn-link">Salir</button></form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for tipo, msg in flashes %}<div class="aviso aviso-{{ tipo }}" role="status">{{ msg }}</div>{% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer class="pie">POLITEM {{ version }} · Prototipo de trabajo de titulación, ESPOCH. Los informes requieren revisión humana antes de su uso oficial.</footer>
+<script src="/static/js/htmx.min.js"></script>
+<script src="/static/js/app.js"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

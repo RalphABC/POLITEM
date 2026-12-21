@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Bienes sin uso{% endblock %}
+{% block contenido %}
+<h1>Bienes reportados sin uso</h1>
+<section class="tarjeta"><div class="tabla-scroll"><table>
+  <thead><tr><th>Fecha</th><th>Custodio</th><th>Bien</th><th>Motivo</th><th>Estado</th><th></th></tr></thead><tbody>
+  {% for r, b, c in filas %}<tr><td data-l="Fecha">{{ r.fecha|fecha }}</td><td data-l="Custodio"><a href="/custodios/{{ c.id }}">{{ c.nombre }}</a></td>
+    <td data-l="Bien"><code>{{ b.codigo }}</code> {{ b.descripcion }}</td><td data-l="Motivo">{{ r.motivo or '—' }}</td>
+    <td data-l="Estado"><span class="chip {{ 'e-regular' if r.estado=='reportado' else 'e-bueno' }}">{{ r.estado }}</span></td>
+    <td>{% if r.estado == 'reportado' %}<form method="post" action="/sin-uso/{{ r.id }}/atender"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn chico">Marcar atendido</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="vacio">No hay reportes.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

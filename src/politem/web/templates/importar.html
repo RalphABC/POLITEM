@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Importar{% endblock %}
+{% block contenido %}
+<h1>Importar exportación de eSByE</h1>
+<section class="tarjeta">
+  <p>Suba el archivo <strong>.csv o .xlsx</strong> exportado de eSByE (solo lectura; no se modifica el sistema oficial). Se reconocen las columnas por alias, se validan las filas y se neutralizan las celdas que inician con fórmulas.</p>
+  <form method="post" action="/importar" enctype="multipart/form-data" class="fila"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="archivo" accept=".csv,.xlsx" required><button class="btn" data-ocupado="Importando…">Importar e indexar</button></form>
+</section>
+{% if resultado %}
+<section class="tarjeta">
+  <h2>Resultado</h2>
+  {% if resultado.faltantes %}<div class="aviso aviso-error">Faltan columnas obligatorias: <strong>{{ resultado.faltantes|join(', ') }}</strong>. No se importó nada.</div>
+  {% else %}<div class="aviso aviso-ok">{{ resultado.filas|length }} filas importadas e indexadas de {{ resultado.total_leidas }}.</div>{% endif %}
+  {% if resultado.sin_mapear %}<p><strong>Columnas sin mapear</strong> (ignoradas): {{ resultado.sin_mapear|join(', ') }}</p>{% endif %}
+  {% if resultado.rechazos %}<h3>Filas rechazadas ({{ resultado.rechazos|length }})</h3>
+  <div class="tabla-scroll"><table><thead><tr><th>Fila</th><th>Código</th><th>Motivo</th></tr></thead><tbody>
+  {% for r in resultado.rechazos[:100] %}<tr><td>{{ r.fila }}</td><td>{{ r.codigo }}</td><td>{{ r.motivo }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>{% endif %}
+<section class="tarjeta"><h2>Importaciones anteriores</h2>
+  <div class="tabla-scroll"><table><thead><tr><th>Fecha</th><th>Archivo</th><th class="num">OK</th><th class="num">Rechazadas</th><th>SHA-256</th></tr></thead><tbody>
+  {% for h in historial %}<tr><td>{{ h.fecha|fecha }}</td><td>{{ h.archivo }}</td><td class="num">{{ h.filas_ok }}</td><td class="num">{{ h.filas_rechazadas }}</td><td><code>{{ h.sha256[:12] }}…</code></td></tr>
+  {% else %}<tr><td colspan="5" class="vacio">Sin importaciones.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

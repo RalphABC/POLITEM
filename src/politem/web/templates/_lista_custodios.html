@@ -1,0 +1,7 @@
+<div class="tabla-scroll"><table>
+  <thead><tr><th>Custodio</th><th>Cédula</th><th>Unidad</th><th class="num">Bienes</th><th>Cuenta</th></tr></thead>
+  <tbody>{% for c, n in lista %}
+    <tr><td data-l="Custodio"><a href="/custodios/{{ c.id }}">{{ c.nombre }}</a></td><td data-l="Cédula"><code>{{ c.identificacion }}</code></td>
+      <td data-l="Unidad">{{ c.unidad }}</td><td class="num" data-l="Bienes">{{ n }}</td>
+      <td data-l="Cuenta">{% if c.password_hash %}<span class="chip e-bueno">Activa</span>{% else %}<span class="chip">Sin activar</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5" class="vacio">Sin resultados.</td></tr>{% endfor %}</tbody></table></div>

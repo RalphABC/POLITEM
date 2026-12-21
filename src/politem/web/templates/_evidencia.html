@@ -1,0 +1,11 @@
+<div class="evidencia-card">
+  <h3><code>{{ ev.codigo }}</code> {{ ev.descripcion }}</h3>
+  <dl>
+    <dt>Estado</dt><dd><span class="chip e-{{ ev.estado|lower }}">{{ ev.estado }}</span></dd>
+    <dt>Situación</dt><dd>{{ ev.situacion }}</dd><dt>Ubicación</dt><dd>{{ ev.ubicacion or '—' }}</dd>
+    <dt>Marca / serie</dt><dd>{{ ev.marca }} {{ ev.serie }}</dd>
+    <dt>Constatación</dt><dd>{{ ev.resultado_constatacion }} {{ ev.fecha_ultima_constatacion }}</dd>
+    <dt>Valor en libros</dt><dd>{{ ev.valor_libros|usd }}</dd><dt>Acta</dt><dd>{{ ev.acta or '—' }}</dd>
+    <dt>Observaciones</dt><dd>{{ ev.observaciones or '—' }}{% if ev.sospechoso %} <span class="chip e-malo">contenido sospechoso omitido</span>{% endif %}</dd>
+  </dl>
+</div>

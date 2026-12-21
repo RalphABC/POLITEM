@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}{{ c.nombre }}{% endblock %}
+{% block contenido %}
+<p><a href="/custodios">‹ Custodios</a></p>
+<h1>{{ c.nombre }} <small class="suave">C.I. {{ c.identificacion }} · {{ c.unidad }}</small></h1>
+{% include "_kpis.html" %}
+<div class="dos">
+<section class="tarjeta">
+  <h2>Generar informe</h2>
+  <form method="post" action="/informes" id="form-informe">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="custodio_id" value="{{ c.id }}">
+    <label>Tipo de informe<select name="tipo" id="tipo">{% for k, v in TIPOS.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+    <label id="lbl-pregunta" hidden>Pregunta<input name="pregunta" maxlength="300" placeholder="¿Qué bienes tiene en mal estado?"></label>
+    <button class="btn" data-ocupado="Generando…">Generar informe</button>
+  </form>
+  <hr>
+  <h3>Cuenta del custodio</h3>
+  {% if codigo_nuevo %}<div class="aviso aviso-ok">Código de activación (se muestra una sola vez, válido 72 h):<br><strong class="codigo">{{ codigo_nuevo }}</strong></div>{% endif %}
+  <form method="post" action="/custodios/{{ c.id }}/activacion"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn secundario chico">Generar código de activación</button></form>
+</section>
+<section class="tarjeta">
+  <h2>Avisos</h2>
+  {% if avisos %}<ul class="lista">{% for a in avisos %}<li><span class="chip {{ 'e-malo' if a.vencido else 'e-regular' }}">{{ 'Vencido' if a.vencido else 'Próximo' }}</span> <code>{{ a.bien.codigo }}</code> devolución {{ a.bien.fecha_devolucion|fecha }}</li>{% endfor %}</ul>{% else %}<p class="suave">Sin devoluciones próximas.</p>{% endif %}
+  <h3>Informes anteriores</h3>
+  {% for i in informes %}<p><a href="/informes/{{ i.id }}">{{ TIPOS[i.tipo] }}</a> <small>{{ i.creado_en|fecha }} · {{ 'revisado' if i.estado=='revisado' else 'borrador' }}</small></p>{% else %}<p class="suave">Aún no hay informes.</p>{% endfor %}
+</section>
+</div>
+<section class="tarjeta"><h2>Bienes</h2>
+  <div id="tabla-bienes" hx-get="{{ base }}" hx-trigger="load" hx-swap="outerHTML">Cargando…</div></section>
+{% endblock %}

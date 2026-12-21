@@ -1,0 +1,7 @@
+<div class="kpis">
+  <div class="kpi"><span>Bienes</span><strong>{{ cifras.total_bienes }}</strong></div>
+  <div class="kpi"><span>Valor de adquisición</span><strong>{{ cifras.valor_adquisicion|usd }}</strong></div>
+  <div class="kpi"><span>Valor en libros</span><strong>{{ cifras.valor_libros|usd }}</strong></div>
+  <div class="kpi {% if cifras.criticos %}alerta{% endif %}"><span>Bienes críticos</span><strong>{{ cifras.criticos|length }}</strong></div>
+  <div class="kpi {% if cifras.vencidos %}atencion{% endif %}"><span>Constatación vencida</span><strong>{{ cifras.vencidos|length }}</strong></div>
+</div>

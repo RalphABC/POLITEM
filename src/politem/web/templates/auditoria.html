@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Bitácora de auditoría</h1>
+<p class="suave">Visible solo para el administrador. Registra quién, cuándo, desde qué IP y qué recurso. Esta consulta también queda registrada.</p>
+<section class="tarjeta">
+  <form method="get" class="filtros"><select name="accion"><option value="">Todas las acciones</option>{% for a in acciones %}<option {% if a==accion %}selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+    <input name="usuario" value="{{ usuario_f }}" placeholder="Usuario (cédula)"><button class="btn chico">Filtrar</button></form>
+  <div class="tabla-scroll"><table><thead><tr><th>#</th><th>Fecha (UTC)</th><th>Usuario</th><th>Rol</th><th>IP</th><th>Acción</th><th>Recurso</th><th>Detalle</th></tr></thead><tbody>
+  {% for r in filas %}<tr><td>{{ r.id }}</td><td>{{ r.ts.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ r.usuario }}</td><td>{{ r.rol }}</td><td>{{ r.ip }}</td>
+    <td><span class="chip {{ 'e-malo' if 'denegado' in r.accion or 'fallido' in r.accion or 'bloqueado' in r.accion else '' }}">{{ r.accion }}</span></td><td>{{ r.recurso }}</td><td><code>{{ r.detalle|tojson }}</code></td></tr>
+  {% else %}<tr><td colspan="8" class="vacio">Sin registros.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="paginacion"><span>{{ total }} registros · página {{ pagina }} de {{ paginas }}</span><span>
+    {% if pagina > 1 %}<a href="?pagina={{ pagina-1 }}&accion={{ accion|urlencode }}&usuario={{ usuario_f|urlencode }}">‹ Anterior</a>{% endif %}
+    {% if pagina < paginas %}<a href="?pagina={{ pagina+1 }}&accion={{ accion|urlencode }}&usuario={{ usuario_f|urlencode }}">Siguiente ›</a>{% endif %}</span></div>
+</section>
+{% endblock %}

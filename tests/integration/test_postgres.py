@@ -26,10 +26,13 @@ def pg(tmp_path_factory):
     if not admin:
         pgs = pytest.importorskip("pixeltable_pgserver")
         d = tmp_path_factory.mktemp("pgdata")
-        srv = pgs.get_server(d, cleanup_mode="stop")
         base = f"postgresql+psycopg://postgres@/{{}}?host={d}"
-        with create_engine(base.format("postgres"), isolation_level="AUTOCOMMIT").connect() as c:
-            c.execute(text("CREATE DATABASE politem"))
+        try:
+            srv = pgs.get_server(d, cleanup_mode="stop")
+            with create_engine(base.format("postgres"), isolation_level="AUTOCOMMIT").connect() as c:
+                c.execute(text("CREATE DATABASE politem"))
+        except Exception as e:  # entorno sin permisos para levantar PostgreSQL embebido
+            pytest.skip(f"PostgreSQL embebido no disponible: {e}")
         admin = base.format("politem")
         app = f"postgresql+psycopg://politem_app:politem_app@/politem?host={d}"
     mp = pytest.MonkeyPatch()

@@ -15,9 +15,13 @@ services:
       retries: 10
   app:
     build: .
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
-      POLITEM_DATABASE_URL: postgresql+psycopg://politem:politem@db:5432/politem
+      POLITEM_DATABASE_URL: postgresql+psycopg://politem_app:politem_app@db:5432/politem
+      POLITEM_ADMIN_DATABASE_URL: postgresql+psycopg://politem:politem@db:5432/politem
+      POLITEM_OLLAMA_URL: http://ollama:11434
     depends_on:
       db: { condition: service_healthy }
     ports: ["8000:8000"]

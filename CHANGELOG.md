@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.0] - 2026-12-21 — Prototipo funcional
+- Importación eSByE, autenticación (Argon2id, TOTP admin), aislamiento por custodio (filtro + RLS), auditoría inmutable con cadena de hashes.
+- RAG híbrido (FTS + vectores + RRF), cálculo determinista, validador con reintento y respaldo, proveedor Ollama.
+- Informes con evidencias y trazabilidad, exportación Word/PDF, firma Modo A (pyHanko) y Modo B (celular).
+- Interfaz web PWA, portal del custodio, panel de la Unidad de Bienes y del administrador.
+
 ## [0.1.0] - Base del prototipo
-- Estructura de capas, FastAPI /health, calculo determinista, RRF, saneamiento CSV, CI, Docker Compose con pgvector.
-- PoC anterior movido a `legacy/poc-demo`.
+- Estructura de capas, CI, Docker Compose; PoC anterior movido a `legacy/poc-demo`.

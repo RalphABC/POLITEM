@@ -25,7 +25,7 @@ templates.env.filters["fecha"] = lambda v: v.strftime("%d/%m/%Y %H:%M") if hasat
 
 def _ico(nombre: str, clase: str = "") -> Markup:
     """Icono de Bootstrap Icons (sprite local, licencia MIT)."""
-    return Markup(f'<svg class="ico {clase}" aria-hidden="true" focusable="false"><use href="/static/img/bi.svg#bi-{nombre}"/></svg>')
+    return Markup(f'<svg class="ico {clase}" width="16" height="16" aria-hidden="true" focusable="false"><use href="/static/img/bi.svg#bi-{nombre}"/></svg>')
 
 
 templates.env.globals.update(version=__version__, TIPOS=TIPOS, ico=_ico)

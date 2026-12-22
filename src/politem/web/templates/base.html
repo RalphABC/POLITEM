@@ -8,8 +8,8 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/img/icon-192.png">
-  <link rel="stylesheet" href="/static/css/app.css">
-  <link rel="stylesheet" href="/static/css/acta.css">
+  <link rel="stylesheet" href="/static/css/app.css?v={{ version }}-3">
+  <link rel="stylesheet" href="/static/css/acta.css?v={{ version }}-3">
   <title>{% block titulo %}POLITEM{% endblock %} · POLITEM</title>
 </head>
 <body class="{{ '' if user else 'publico' }}" hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
@@ -35,7 +35,7 @@
 </main>
 <footer class="pie">POLITEM {{ version }} · Prototipo de trabajo de titulación, ESPOCH. Los informes requieren revisión humana antes de su uso oficial.</footer>
 <script src="/static/js/htmx.min.js"></script>
-<script src="/static/js/app.js"></script>
+<script src="/static/js/app.js?v={{ version }}-3"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

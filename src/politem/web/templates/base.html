@@ -9,6 +9,7 @@
   <link rel="icon" href="/static/img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/img/icon-192.png">
   <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/acta.css">
   <title>{% block titulo %}POLITEM{% endblock %} · POLITEM</title>
 </head>
 <body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
@@ -18,9 +19,9 @@
   <button class="burger" aria-label="Menú" data-toggle-nav>☰</button>
   <nav id="nav">
     {% if user.rol == 'custodio' %}
-      <a href="/mis-bienes">Mis bienes</a><a href="/informes">Mis informes</a>
+      <a href="/mis-bienes">Mis bienes</a><a href="/informes">Mis informes</a><a href="/actas">Mis actas</a>
     {% else %}
-      <a href="/custodios">Custodios</a><a href="/informes">Informes</a><a href="/sin-uso">Sin uso</a><a href="/importar">Importar</a>
+      <a href="/custodios">Custodios</a><a href="/informes">Informes</a><a href="/actas">Actas</a><a href="/sin-uso">Sin uso</a><a href="/importar">Importar</a>
     {% endif %}
     {% if user.rol == 'admin' %}<a href="/admin">Sistema</a><a href="/admin/auditoria">Auditoría</a>{% endif %}
     <span class="usuario">{{ user.nombre }} <em>{{ ROLES[user.rol] }}</em></span>

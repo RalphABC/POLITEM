@@ -7,6 +7,7 @@ Asistente web basado en IA (RAG) para generar **informes verificables** y consul
 ## Qué hace
 - Importa la exportación de eSByE (CSV/XLSX): alias de columnas, validación, filas rechazadas, columnas sin mapear, neutralización de fórmulas.
 - Genera informes (estado general, críticos, constatación física, consulta en lenguaje natural) con **citas por código de bien**, cifras calculadas por código y un **validador** (citas, cifras, bienes críticos) con un reintento y respaldo a plantilla.
+- Emite el **acta de constatación física de bienes** por dependencia con el formato institucional fijo (Word, PDF y anexo Excel) y la envía al custodio responsable.
 - Recuperación híbrida: filtro obligatorio por custodio + texto completo + vectores, fusionados con RRF.
 - Cada custodio ve solo sus bienes; bitácora de auditoría de solo inserción visible solo al administrador (TOTP).
 - Exporta a Word y PDF; firma del informe: **Modo A** (FirmaEC + validación con pyHanko) y **Modo B** (manuscrita en el celular por QR de un solo uso).

@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from politem import __version__
-from politem.api import admin, auth, deps, firma, informes, panel
+from politem.api import actas, admin, auth, deps, firma, informes, panel
 from politem.config import get_settings
 from politem.infrastructure.db.session import init_db
 
@@ -41,7 +41,7 @@ def create_app() -> FastAPI:
         return resp
 
     app.mount("/static", StaticFiles(directory=str(deps.WEB / "static")), name="static")
-    for r in (auth.router, panel.router, informes.router, firma.router, admin.router):
+    for r in (auth.router, panel.router, informes.router, actas.router, firma.router, admin.router):
         app.include_router(r)
 
     @app.get("/sw.js", include_in_schema=False)

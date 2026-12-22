@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{{ 'Vista previa del acta' if previa else 'Acta N.° ' ~ acta.numero }}{% endblock %}
+{% block contenido %}
+<p><a href="/actas">‹ Volver a actas</a></p>
+<h1>{{ 'Vista previa' if previa else 'Acta N.° ' ~ acta.numero }} <small class="suave">{{ est.ubicacion }}</small>
+  {% if acta %}<span class="chip {{ 'e-bueno' if acta.estado=='enviada' else ('e-malo' if acta.estado=='anulada' else '') }}">{{ acta.estado|capitalize }}</span>{% endif %}</h1>
+{% if avisos %}<div class="avisos"><strong>Para revisar antes de enviar</strong><ul>{% for a in avisos %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="acciones">
+{% if previa %}
+  <form method="post" action="/actas"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="emitir">
+    <input type="hidden" name="ubicacion" value="{{ p.ubicacion }}"><input type="hidden" name="fecha" value="{{ p.fecha.isoformat() }}">
+    <input type="hidden" name="analista_id" value="{{ p.analista_id or '' }}"><input type="hidden" name="coordinador_id" value="{{ p.coordinador_id or '' }}">
+    <input type="hidden" name="custodio_id" value="{{ p.custodio_id or '' }}"><input type="hidden" name="responsable_id" value="{{ p.responsable_id or '' }}">
+    <input type="hidden" name="responsable_titulo" value="{{ p.responsable_titulo }}"><input type="hidden" name="secuencia" value="{{ p.secuencia or '' }}">
+    <button class="btn">Emitir acta N.° {{ est.numero }}</button></form>
+{% else %}
+  {% if user.rol != 'custodio' and acta.estado == 'emitida' %}<form method="post" action="/actas/{{ acta.id }}/enviar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" data-ocupado="Enviando…">Enviar al custodio</button></form>{% endif %}
+  <a class="btn secundario" href="/actas/{{ acta.id }}/acta.docx">Descargar Word</a>
+  <a class="btn secundario" href="/actas/{{ acta.id }}/acta.pdf">Descargar PDF</a>
+  <a class="btn secundario" href="/actas/{{ acta.id }}/anexo.xlsx">Anexo: matriz (Excel)</a>
+  <button class="btn secundario" data-imprimir>Imprimir</button>
+  {% if user.rol != 'custodio' and acta.estado != 'anulada' %}<form method="post" action="/actas/{{ acta.id }}/anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secundario" data-confirmar="¿Anular el acta N.° {{ acta.numero }}?">Anular</button></form>{% endif %}
+{% endif %}
+</div>
+{% if acta and acta.enviada_en %}<p class="suave">Enviada al custodio el {{ acta.enviada_en|fecha }}.</p>{% endif %}
+<div class="scroll-acta"><div class="hoja-acta">{{ cuerpo|safe }}</div></div>
+{% endblock %}

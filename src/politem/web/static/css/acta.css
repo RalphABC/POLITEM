@@ -1,0 +1,20 @@
+/* Acta de constatación física: mismo CSS para la vista web y para el PDF (WeasyPrint). */
+.acta{font-family:'Times New Roman',Times,serif;font-size:12pt;color:#000;line-height:1.25}
+.acta .banner{display:block;width:100%;height:auto;margin:0 0 6pt}
+.acta .titulo{text-align:center;font-size:13.5pt;margin:8pt 0 0}.acta .titulo u{text-decoration:underline}
+.acta .dep{text-align:center;font-size:13.5pt;margin:2pt 0 8pt}
+.acta .num{text-align:right;font-weight:bold;font-size:13.5pt;margin:0 0 10pt;letter-spacing:.5pt}
+.acta p{text-align:justify;margin:0 0 9pt}
+.acta table.t{border-collapse:collapse;margin:0 auto 9pt;width:78%;display:table}
+.acta table.t tbody{display:table-row-group}.acta table.t tr{display:table-row;border:0;margin:0;padding:0;background:none}
+.acta table.t td{display:table-cell;border:1px solid #000;text-align:center;padding:1pt 4pt;width:50%;font-size:12pt}
+.acta .firma-c{text-align:center;margin-top:62pt}.acta .firma-c p{text-align:center}.acta .firma-c .n{margin:0}.acta .firma-c .c{margin:6pt 0 0;font-weight:bold}
+.acta table.f{width:100%;margin-top:52pt;border-collapse:collapse;display:table}
+.acta table.f tbody{display:table-row-group}.acta table.f tr{display:table-row;border:0;margin:0;padding:0;background:none}
+.acta table.f td{display:table-cell;text-align:center;width:50%;vertical-align:top;border:0}
+.acta table.f p{text-align:center}.acta table.f .n{margin:0}.acta table.f .c{margin:6pt 0 0;font-weight:bold;font-size:8.5pt}
+/* hoja en pantalla */
+.hoja-acta{background:#fff;border:1px solid var(--borde,#dbe3de);box-shadow:0 2px 10px rgba(0,0,0,.08);padding:12mm 18mm;max-width:21cm;min-width:19cm;margin:0 auto}
+.scroll-acta{overflow-x:auto;padding-bottom:.5rem}
+.avisos{background:#fff8e1;border:1px solid #ecd48a;border-radius:10px;padding:.6rem 1rem;margin:0 0 1rem}.avisos ul{margin:.3rem 0 0;padding-left:1.1rem}
+.rejilla-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:0 1rem}

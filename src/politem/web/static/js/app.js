@@ -31,6 +31,8 @@
   }
   // Boton ocupado en envios largos (generacion con modelo local)
   document.addEventListener("submit", function (e) {
+    var c = e.submitter && e.submitter.dataset ? e.submitter.dataset.confirmar : "";
+    if (c && !window.confirm(c)) { e.preventDefault(); return; }
     var b = e.target.querySelector("button[data-ocupado]");
     if (b) { setTimeout(function () { b.disabled = true; b.textContent = b.dataset.ocupado; }, 0); }
   });

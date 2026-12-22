@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     dias_constatacion_vencida: int = 365
     dias_aviso_devolucion: int = 30
 
+    ciudad: str = "Riobamba"
+    institucion: str = "ESCUELA SUPERIOR POLITÉCNICA DE CHIMBORAZO"
+    acta_secuencia_inicial: int = 1
+
     password_min_len: int = 15
     sesion_horas: int = 8
     login_max_intentos: int = 5

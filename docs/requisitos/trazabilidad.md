@@ -50,3 +50,16 @@ Fuente: Anexo A del anteproyecto (A.2, A.3, A.10). Estado al 21-12-2026 (base fu
 | RNF-13 | Confidencialidad de la bitacora (solo admin) | tests/security | Probado |
 | RNF-14 | Contingencia de firma (un solo modo si hay atraso) | signing | Implementado (dos modos independientes) |
 | RNF-15 | Uso en movil | web (PWA) | Implementado (PWA, diseño adaptable); falta probar en celular real |
+
+## Extensión solicitada: acta de constatación física de bienes (formato de la Unidad de Bienes)
+No corresponde a un RF numerado del anteproyecto; se agrega a pedido del autor con el formato institucional entregado (`EXT. MORONA - BODEGA.docx`) y el flujo de la demo anterior (`legacy/poc-demo`).
+
+| Ref. | Descripción | Componente | Estado |
+|---|---|---|---|
+| EXT-01 | Acta por dependencia con formato fijo (solo cambian dependencia, responsable, firmantes, fecha, N.º y cifras) | `domain/acta; application/actas` | Implementado |
+| EXT-02 | Cifras de la matriz eSByE: ítems, valor contable y depreciación acumulada (valor contable − valor en libros de eSByE) | `application/actas` | Implementado |
+| EXT-03 | Salida Word, PDF y anexo Excel con la matriz de bienes verificados | `infrastructure/reports/acta_render` | Implementado |
+| EXT-04 | Emisión individual y por lote; envío al custodio responsable; anulación | `api/actas` | Implementado |
+| EXT-05 | El custodio solo ve las actas enviadas a él (filtro + RLS); todo queda en la bitácora | `api/actas; db/postgres` | Implementado |
+| EXT-06 | Firma del acta con FirmaEC / manuscrita (reutilizar `application/firmar`) | — | Pendiente |
+

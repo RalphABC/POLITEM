@@ -8,7 +8,7 @@ from pathlib import Path
 
 from sqlalchemy import select
 
-from politem.application import auditar, importar_esbye
+from politem.application import actas, auditar, importar_esbye
 from politem.application.activacion import generar_codigo
 from politem.config import RAIZ, get_settings
 from politem.infrastructure.db.models import Custodio
@@ -44,6 +44,7 @@ def cmd_seed(args) -> None:
         _crear_usuario(s, "analista", "Analista Unidad de Bienes (demo)", "analista", DEMO_PASS)
         _crear_usuario(s, "admin", "Administrador (demo)", "admin", DEMO_PASS)
         imp, res = importar_esbye.ejecutar(s, CLI, archivo.name, archivo.read_bytes())
+        actas.asegurar_personal(s)  # firmantes de las actas (editables desde «Actas»)
         custs = list(s.scalars(select(Custodio).where(Custodio.rol == "custodio").order_by(Custodio.id).limit(3)))
         for c in custs:  # activa 3 custodios de demostracion
             c.password_hash = passwords.hashear(DEMO_PASS)

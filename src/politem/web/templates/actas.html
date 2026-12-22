@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Actas de constatación{% endblock %}
+{% block contenido %}
+{% macro firmantes(analistas, coordinadores) %}
+<label>Analista de bienes y bodegas<select name="analista_id" required><option value="">Seleccione…</option>
+  {% for p in analistas %}<option value="{{ p.id }}">{{ p.titulo }} {{ p.nombre }}</option>{% endfor %}</select></label>
+<label>Coordinación de bienes y bodegas<select name="coordinador_id" required><option value="">Seleccione…</option>
+  {% for p in coordinadores %}<option value="{{ p.id }}">{{ p.titulo }} {{ p.nombre }}</option>{% endfor %}</select></label>
+{% endmacro %}
+<h1>{{ 'Mis actas de constatación' if user.rol == 'custodio' else 'Actas de constatación física de bienes' }}</h1>
+{% if form %}
+<p class="suave">Formato institucional fijo: solo cambian la dependencia, el responsable, los firmantes, la fecha, el número y las cifras (ítems, valor total y depreciación acumulada de la matriz de eSByE).</p>
+{% if not form.analistas or not form.coordinadores %}
+<section class="tarjeta"><h2>Firmantes</h2>
+  <p>Falta registrar {{ 'al analista' if not form.analistas }}{{ ' y ' if not form.analistas and not form.coordinadores }}{{ 'a la coordinación' if not form.coordinadores }} que firman las actas.</p>
+  <form method="post" action="/actas/personal" class="rejilla-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Rol<select name="rol"><option value="analista">Analista</option><option value="coordinador">Coordinación</option></select></label>
+    <label>Título <small>(Ing., Lcda.…)</small><input name="titulo" maxlength="20"></label>
+    <label>Nombre<input name="nombre" required maxlength="160"></label>
+    <label>Cargo<input name="cargo" required maxlength="120" placeholder="analista de bienes y bodegas 1"></label>
+    <div><button class="btn">Agregar firmante</button></div></form></section>
+{% endif %}
+<section class="tarjeta"><h2>Acta de una dependencia</h2>
+  <form method="post" action="/actas"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="rejilla-form">
+      <label>Dependencia (ubicación según eSByE)<select name="ubicacion" required hx-get="/actas/custodios" hx-trigger="change" hx-target="#cust-box">
+        <option value="">Seleccione…</option>{% for d in form.dependencias %}<option value="{{ d.ubicacion }}">{{ d.ubicacion }} · {{ d['items'] }} ítems</option>{% endfor %}</select></label>
+      <label>Fecha del acta<input type="date" name="fecha" value="{{ form.hoy }}" required></label>
+      {{ firmantes(form.analistas, form.coordinadores) }}
+      <label>N.º de secuencia <small>(vacío = siguiente)</small><input name="secuencia" inputmode="numeric" pattern="[0-9]*" maxlength="6"></label>
+    </div>
+    <div id="cust-box" class="rejilla-form"></div>
+    <button class="btn secundario" name="accion" value="previsualizar">Vista previa</button>
+    <button class="btn" name="accion" value="emitir">Emitir acta</button></form></section>
+<section class="tarjeta"><h2>Actas de varias dependencias</h2>
+  <p class="suave">Marque las dependencias: se emite un acta por cada una, con el custodio que más bienes tiene como responsable. Después revíselas y envíelas.</p>
+  <form method="post" action="/actas/lote"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="rejilla-form"><label>Fecha del acta<input type="date" name="fecha" value="{{ form.hoy }}" required></label>
+      {{ firmantes(form.analistas, form.coordinadores) }}</div>
+    <div class="tabla-scroll"><table><thead><tr><th></th><th>Dependencia</th><th class="num">Ítems</th><th class="num">Custodios</th></tr></thead><tbody>
+    {% for d in form.dependencias %}<tr><td><input type="checkbox" name="dependencia" value="{{ d.ubicacion }}" aria-label="{{ d.ubicacion }}"></td>
+      <td data-l="Dependencia">{{ d.ubicacion }}</td><td data-l="Ítems" class="num">{{ d['items'] }}</td><td data-l="Custodios" class="num">{{ d.custodios }}</td></tr>
+    {% else %}<tr><td colspan="4" class="vacio">Aún no hay matriz importada.</td></tr>{% endfor %}</tbody></table></div>
+    <button class="btn" data-ocupado="Emitiendo…">Emitir actas marcadas</button></form></section>
+{% endif %}
+<section class="tarjeta"><h2>{{ 'Actas recibidas' if user.rol == 'custodio' else 'Actas emitidas' }}</h2><div class="tabla-scroll"><table>
+  <thead><tr><th>N.º</th><th>Fecha</th><th>Dependencia</th><th>Responsable</th><th class="num">Ítems</th><th class="num">Valor total</th><th class="num">Dep. acumulada</th><th>Estado</th></tr></thead>
+  <tbody>{% for a in actas %}<tr><td data-l="N.º"><a href="/actas/{{ a.id }}">{{ a.numero }}</a></td><td data-l="Fecha">{{ a.fecha|fecha }}</td>
+    <td data-l="Dependencia">{{ a.ubicacion }}</td><td data-l="Responsable">{{ a.estructura.firmas.custodio.nombre }}</td>
+    <td data-l="Ítems" class="num">{{ a.items }}</td><td data-l="Valor total" class="num">{{ a.valor_total|usd }}</td><td data-l="Dep. acumulada" class="num">{{ a.dep_acum|usd }}</td>
+    <td data-l="Estado"><span class="chip {{ 'e-bueno' if a.estado=='enviada' else ('e-malo' if a.estado=='anulada' else '') }}">{{ a.estado|capitalize }}</span></td></tr>
+  {% else %}<tr><td colspan="8" class="vacio">{{ 'Aún no se le ha enviado ningún acta.' if user.rol == 'custodio' else 'Aún no hay actas.' }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

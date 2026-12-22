@@ -1,0 +1,8 @@
+<label>Acta por custodio <small>(opcional)</small>
+  <select name="custodio_id"><option value="">Todos los custodios de la dependencia</option>
+  {% for c in custs %}<option value="{{ c.id }}">{{ c.nombre }} · {{ c.bienes }} bienes</option>{% endfor %}</select></label>
+<label>Responsable que firma
+  <select name="responsable_id"><option value="">Automático (el del filtro o el que tiene más bienes)</option>
+  {% for c in custs %}<option value="{{ c.id }}">{{ c.nombre }} (C.I. {{ c.identificacion }})</option>{% endfor %}</select></label>
+<label>Título del responsable <small>(opcional, p. ej. Ing.; no consta en eSByE)</small>
+  <input name="responsable_titulo" maxlength="20" autocomplete="off"></label>

@@ -166,6 +166,42 @@ class BienSinUso(Base):
     atendido_por_id: Mapped[int | None] = mapped_column(Integer)
 
 
+class Personal(Base):
+    """Personas que firman las actas junto al custodio: analista y coordinación de bienes y bodegas."""
+
+    __tablename__ = "personal"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    rol: Mapped[str] = mapped_column(String(16))  # analista | coordinador
+    titulo: Mapped[str] = mapped_column(String(20), default="")
+    nombre: Mapped[str] = mapped_column(String(160))
+    cargo: Mapped[str] = mapped_column(String(120))
+    activo: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class Acta(Base):
+    """Acta de constatación física de bienes de una dependencia (formato fijo; solo varían los datos)."""
+
+    __tablename__ = "acta"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    numero: Mapped[str] = mapped_column(String(20), unique=True)  # p. ej. 524-2026
+    anio: Mapped[int] = mapped_column(Integer)
+    secuencia: Mapped[int] = mapped_column(Integer)
+    fecha: Mapped[date] = mapped_column(Date)
+    ubicacion: Mapped[str] = mapped_column(String(200), index=True)
+    custodio_id: Mapped[int] = mapped_column(ForeignKey("custodio.id"), index=True)  # responsable que recibe el acta
+    items: Mapped[int] = mapped_column(Integer)
+    valor_total: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    dep_acum: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    codigos: Mapped[list] = mapped_column(JSON, default=list)
+    estructura: Mapped[dict] = mapped_column(JSON, default=dict)
+    estado: Mapped[str] = mapped_column(String(12), default="emitida")  # emitida | enviada | anulada
+    creado_por_id: Mapped[int] = mapped_column(Integer)
+    creado_en: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    enviada_en: Mapped[datetime | None] = mapped_column(DateTime)
+    enviada_por_id: Mapped[int | None] = mapped_column(Integer)
+    custodio: Mapped[Custodio] = relationship(foreign_keys=[custodio_id])
+
+
 class Importacion(Base):
     __tablename__ = "importacion"
     id: Mapped[int] = mapped_column(primary_key=True)

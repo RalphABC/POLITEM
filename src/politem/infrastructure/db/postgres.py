@@ -19,9 +19,11 @@ DDL = [
     "ALTER TABLE informe FORCE ROW LEVEL SECURITY",
     "ALTER TABLE bien_sin_uso ENABLE ROW LEVEL SECURITY",
     "ALTER TABLE bien_sin_uso FORCE ROW LEVEL SECURITY",
+    "ALTER TABLE acta ENABLE ROW LEVEL SECURITY",
+    "ALTER TABLE acta FORCE ROW LEVEL SECURITY",
     *[
         f"DROP POLICY IF EXISTS pol_{t} ON {t}"
-        for t in ("bien", "chunk", "informe", "bien_sin_uso")
+        for t in ("bien", "chunk", "informe", "bien_sin_uso", "acta")
     ],
     "CREATE POLICY pol_bien ON bien USING (current_setting('app.rol', true) IN ('analista','admin') "
     "OR custodio_id = NULLIF(current_setting('app.custodio_id', true), '')::int)",
@@ -31,6 +33,9 @@ DDL = [
     "('analista','admin') OR custodio_id = NULLIF(current_setting('app.custodio_id', true), '')::int)",
     "CREATE POLICY pol_bien_sin_uso ON bien_sin_uso USING (current_setting('app.rol', true) IN "
     "('analista','admin') OR custodio_id = NULLIF(current_setting('app.custodio_id', true), '')::int)",
+    # el custodio solo ve las actas que se le enviaron
+    "CREATE POLICY pol_acta ON acta USING (current_setting('app.rol', true) IN ('analista','admin') "
+    "OR (estado = 'enviada' AND custodio_id = NULLIF(current_setting('app.custodio_id', true), '')::int))",
     # --- Bitacora de solo insercion ---
     """CREATE OR REPLACE FUNCTION auditoria_inmutable() RETURNS trigger AS $$
        BEGIN RAISE EXCEPTION 'auditoria es de solo insercion'; END; $$ LANGUAGE plpgsql""",

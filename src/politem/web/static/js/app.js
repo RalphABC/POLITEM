@@ -37,4 +37,46 @@
     if (b) { setTimeout(function () { b.disabled = true; b.textContent = b.dataset.ocupado; }, 0); }
   });
 })();
+(function () {
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Enlace activo en la barra
+  document.querySelectorAll(".barra nav a").forEach(function (a) {
+    var h = a.getAttribute("href");
+    if (h && (location.pathname === h || (h !== "/" && location.pathname.indexOf(h + "/") === 0))) a.setAttribute("aria-current", "page");
+  });
+  // Barra compacta al desplazar
+  var barra = document.querySelector(".barra");
+  if (barra) {
+    var f = function () { barra.classList.toggle("compacta", window.scrollY > 12); };
+    window.addEventListener("scroll", f, { passive: true }); f();
+  }
+  // Revelado escalonado al entrar en pantalla
+  var items = document.querySelectorAll(".rev");
+  if (reduce || !("IntersectionObserver" in window)) { items.forEach(function (e) { e.classList.add("visto"); }); }
+  else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("visto"); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    items.forEach(function (e, i) { e.style.transitionDelay = Math.min(i, 6) * 70 + "ms"; io.observe(e); });
+  }
+  // Cifras que cuentan hasta su valor
+  document.querySelectorAll("[data-cuenta]").forEach(function (el) {
+    var fin = parseInt(el.dataset.cuenta, 10);
+    if (reduce || isNaN(fin) || fin < 2) return;
+    var t0 = null, dur = 900;
+    el.textContent = "0";
+    function paso(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(fin * e).toLocaleString("es-EC");
+      if (p < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  });
+  // Los avisos se desvanecen solos
+  document.querySelectorAll(".aviso-ok").forEach(function (a) {
+    setTimeout(function () { a.classList.add("sale"); setTimeout(function () { a.remove(); }, 600); }, 6000);
+  });
+})();
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function () {}); }

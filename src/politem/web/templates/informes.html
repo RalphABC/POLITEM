@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block titulo %}Informes{% endblock %}
 {% block contenido %}
-<h1>Informes</h1>
-<section class="tarjeta"><div class="tabla-scroll"><table>
+<div class="heroe rev"><div><h1>Informes</h1><p>Cada informe cita los bienes que lo respaldan y nace como borrador hasta su revisión.</p></div></div>
+<section class="tarjeta rev"><div class="tabla-scroll"><table>
   <thead><tr><th>N.º</th><th>Tipo</th><th>Custodio</th><th>Fecha</th><th>Validación</th><th>Estado</th></tr></thead>
   <tbody>{% for i, c in filas %}<tr><td data-l="N.º"><a href="/informes/{{ i.id }}">#{{ i.id }}</a></td><td data-l="Tipo">{{ TIPOS[i.tipo] }}</td>
     <td data-l="Custodio">{{ c.nombre }}</td><td data-l="Fecha">{{ i.creado_en|fecha }}</td>

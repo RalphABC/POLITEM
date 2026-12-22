@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block titulo %}Custodios{% endblock %}
 {% block contenido %}
-<h1>Custodios</h1>
+<div class="heroe rev"><div><h1>Custodios</h1><p>Consulte los bienes de cada responsable, genere informes y emita actas.</p></div></div>
 <div class="kpis">
   <div class="kpi"><span>Bienes en el sistema</span><strong>{{ total_bienes }}</strong></div>
   <div class="kpi {% if pendientes_sin_uso %}atencion{% endif %}"><span>Reportes «sin uso» pendientes</span><strong><a href="/sin-uso">{{ pendientes_sin_uso }}</a></strong></div>
 </div>
-<section class="tarjeta">
+<section class="tarjeta rev">
   <input type="search" name="q" placeholder="Buscar por nombre, cédula o unidad" aria-label="Buscar custodio"
          hx-get="/custodios/lista" hx-trigger="input delay:250ms" hx-target="#lista-custodios" autofocus>
   <div id="lista-custodios">{% include "_lista_custodios.html" %}</div>

@@ -14,12 +14,12 @@
     <input type="hidden" name="responsable_titulo" value="{{ p.responsable_titulo }}"><input type="hidden" name="secuencia" value="{{ p.secuencia or '' }}">
     <button class="btn">Emitir acta N.° {{ est.numero }}</button></form>
 {% else %}
-  {% if user.rol != 'custodio' and acta.estado == 'emitida' %}<form method="post" action="/actas/{{ acta.id }}/enviar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" data-ocupado="Enviando…">Enviar al custodio</button></form>{% endif %}
-  <a class="btn secundario" href="/actas/{{ acta.id }}/acta.docx">Descargar Word</a>
-  <a class="btn secundario" href="/actas/{{ acta.id }}/acta.pdf">Descargar PDF</a>
-  <a class="btn secundario" href="/actas/{{ acta.id }}/anexo.xlsx">Anexo: matriz (Excel)</a>
-  <button class="btn secundario" data-imprimir>Imprimir</button>
-  {% if user.rol != 'custodio' and acta.estado != 'anulada' %}<form method="post" action="/actas/{{ acta.id }}/anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secundario" data-confirmar="¿Anular el acta N.° {{ acta.numero }}?">Anular</button></form>{% endif %}
+  {% if user.rol != 'custodio' and acta.estado == 'emitida' %}<form method="post" action="/actas/{{ acta.id }}/enviar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn" data-ocupado="Enviando…">{{ ico("send") }}Enviar al custodio</button></form>{% endif %}
+  <a class="btn secundario" href="/actas/{{ acta.id }}/acta.docx">{{ ico("file-earmark-word") }}Word</a>
+  <a class="btn secundario" href="/actas/{{ acta.id }}/acta.pdf">{{ ico("file-earmark-pdf") }}PDF</a>
+  <a class="btn secundario" href="/actas/{{ acta.id }}/anexo.xlsx">{{ ico("file-earmark-excel") }}Anexo Excel</a>
+  <button class="btn secundario" data-imprimir>{{ ico("printer") }}Imprimir</button>
+  {% if user.rol != 'custodio' and acta.estado != 'anulada' %}<form method="post" action="/actas/{{ acta.id }}/anular"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secundario" data-confirmar="¿Anular el acta N.° {{ acta.numero }}?">{{ ico("ban") }}Anular</button></form>{% endif %}
 {% endif %}
 </div>
 {% if acta and acta.enviada_en %}<p class="suave">Enviada al custodio el {{ acta.enviada_en|fecha }}.</p>{% endif %}

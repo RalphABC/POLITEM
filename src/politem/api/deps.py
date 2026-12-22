@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup
 from sqlalchemy.orm import Session
 
 from politem import __version__
@@ -20,7 +21,14 @@ templates = Jinja2Templates(directory=str(WEB / "templates"))
 templates.env.filters["usd"] = lambda v: usd(v) if v not in (None, "") else "—"
 templates.env.filters["fecha"] = lambda v: v.strftime("%d/%m/%Y %H:%M") if hasattr(v, "hour") else (
     v.strftime("%d/%m/%Y") if v else "—")
-templates.env.globals.update(version=__version__, TIPOS=TIPOS)
+
+
+def _ico(nombre: str, clase: str = "") -> Markup:
+    """Icono de Bootstrap Icons (sprite local, licencia MIT)."""
+    return Markup(f'<svg class="ico {clase}" aria-hidden="true" focusable="false"><use href="/static/img/bi.svg#bi-{nombre}"/></svg>')
+
+
+templates.env.globals.update(version=__version__, TIPOS=TIPOS, ico=_ico)
 
 ROLES = {"custodio": "Custodio", "analista": "Unidad de Bienes", "admin": "Administrador"}
 

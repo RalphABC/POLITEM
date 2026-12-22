@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block titulo %}Sistema{% endblock %}
 {% block contenido %}
-<h1>Estado del sistema</h1>
+<div class="heroe rev"><div><h1>Estado del sistema</h1><p>Configuración, motor de generación e integridad de la bitácora.</p></div></div>
 <div class="kpis">{% for k, v in conteos.items() %}<div class="kpi"><span>{{ k }}</span><strong>{{ v }}</strong></div>{% endfor %}</div>
 <div class="dos">
-<section class="tarjeta"><h2>Configuración</h2><ul class="lista">
+<section class="tarjeta rev"><h2>Configuración</h2><ul class="lista">
   <li>Entorno: <strong>{{ cfg.env }}</strong></li>
   <li>Base de datos: <strong>{{ 'PostgreSQL + pgvector' if cfg.es_postgres else 'SQLite (desarrollo)' }}</strong></li>
   <li>Generación: <strong>{{ cfg.llm_provider }}</strong> — {{ ollama.estado }} ({{ ollama.detalle }})</li>
   <li>Embeddings: <strong>{{ cfg.embedding_provider }}</strong> ({{ cfg.embedding_model if cfg.embedding_provider=='e5' else 'hash n-gramas, sin descargas' }})</li>
   <li>Valor residual: {{ (cfg.valor_residual*100)|round|int }} % · constatación vencida: {{ cfg.dias_constatacion_vencida }} días</li></ul>
   <form method="post" action="/admin/reindexar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secundario" data-ocupado="Reindexando…">Reindexar documentos</button></form></section>
-<section class="tarjeta"><h2>Integridad de la bitácora</h2>
+<section class="tarjeta rev"><h2>Integridad de la bitácora</h2>
   {% if cadena.ok %}<p class="aviso aviso-ok">Cadena de hashes íntegra ({{ cadena.total }} registros).</p>{% else %}<p class="aviso aviso-error">Se detectó una alteración en el registro #{{ cadena.primer_error_id }}.</p>{% endif %}
   <p class="suave">La bitácora es de solo inserción (triggers en la base de datos) y cada registro encadena el hash del anterior.</p>
   <a class="btn" href="/admin/auditoria">Ver bitácora de auditoría</a></section>

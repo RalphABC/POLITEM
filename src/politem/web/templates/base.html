@@ -12,25 +12,25 @@
   <link rel="stylesheet" href="/static/css/acta.css">
   <title>{% block titulo %}POLITEM{% endblock %} · POLITEM</title>
 </head>
-<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+<body class="{{ '' if user else 'publico' }}" hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
 <header class="barra">
   <a class="marca" href="/"><img src="/static/img/icon.svg" alt="" width="30" height="30"><span>POLITEM<small>Control de bienes por custodio</small></span></a>
   {% if user %}
-  <button class="burger" aria-label="Menú" data-toggle-nav>☰</button>
+  <button class="burger" aria-label="Menú" data-toggle-nav>{{ ico("list") }}</button>
   <nav id="nav">
     {% if user.rol == 'custodio' %}
-      <a href="/mis-bienes">Mis bienes</a><a href="/informes">Mis informes</a><a href="/actas">Mis actas</a>
+      <a href="/mis-bienes">{{ ico("box-seam") }}Mis bienes</a><a href="/informes">{{ ico("file-earmark-text") }}Mis informes</a><a href="/actas">{{ ico("file-earmark-check") }}Mis actas</a>
     {% else %}
-      <a href="/custodios">Custodios</a><a href="/informes">Informes</a><a href="/actas">Actas</a><a href="/sin-uso">Sin uso</a><a href="/importar">Importar</a>
+      <a href="/custodios">{{ ico("people") }}Custodios</a><a href="/informes">{{ ico("file-earmark-text") }}Informes</a><a href="/actas">{{ ico("file-earmark-check") }}Actas</a><a href="/sin-uso">{{ ico("inbox") }}Sin uso</a><a href="/importar">{{ ico("upload") }}Importar</a>
     {% endif %}
-    {% if user.rol == 'admin' %}<a href="/admin">Sistema</a><a href="/admin/auditoria">Auditoría</a>{% endif %}
-    <span class="usuario">{{ user.nombre }} <em>{{ ROLES[user.rol] }}</em></span>
-    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn-link">Salir</button></form>
+    {% if user.rol == 'admin' %}<a href="/admin">{{ ico("gear") }}Sistema</a><a href="/admin/auditoria">{{ ico("shield-lock") }}Auditoría</a>{% endif %}
+    <span class="usuario">{{ ico("person-circle") }}{{ user.nombre }} <em>{{ ROLES[user.rol] }}</em></span>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn-link">{{ ico("box-arrow-right") }}Salir</button></form>
   </nav>
   {% endif %}
 </header>
 <main>
-  {% for tipo, msg in flashes %}<div class="aviso aviso-{{ tipo }}" role="status">{{ msg }}</div>{% endfor %}
+  {% for tipo, msg in flashes %}<div class="aviso aviso-{{ tipo }}" role="status">{{ ico("check-circle" if tipo == "ok" else "exclamation-triangle") }}<span>{{ msg }}</span></div>{% endfor %}
   {% block contenido %}{% endblock %}
 </main>
 <footer class="pie">POLITEM {{ version }} · Prototipo de trabajo de titulación, ESPOCH. Los informes requieren revisión humana antes de su uso oficial.</footer>

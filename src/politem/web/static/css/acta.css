@@ -18,3 +18,4 @@
 .scroll-acta{overflow-x:auto;padding-bottom:.5rem}
 .avisos{background:#fff8e1;border:1px solid #ecd48a;border-radius:10px;padding:.6rem 1rem;margin:0 0 1rem}.avisos ul{margin:.3rem 0 0;padding-left:1.1rem}
 .rejilla-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:0 1rem}
+.acta tbody tr{animation:none}.acta tbody tr:hover td{background:none}.acta td{transition:none}

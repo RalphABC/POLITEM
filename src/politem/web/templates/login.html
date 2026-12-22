@@ -2,14 +2,16 @@
 {% block titulo %}Ingreso{% endblock %}
 {% block contenido %}
 <section class="tarjeta estrecha">
+  <div class="emblema">{{ ico("shield-check") }}</div>
   <h1>Ingreso al sistema</h1>
   <p class="suave">Solo pueden ingresar los custodios registrados en la exportación de eSByE y el personal autorizado.</p>
   <form method="post" action="/login" autocomplete="on">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Cédula o usuario<input name="identificacion" required autofocus autocomplete="username" inputmode="text"></label>
     <label>Contraseña<input type="password" name="clave" required autocomplete="current-password"></label>
-    <button class="btn">Ingresar</button>
+    <button class="btn" data-ocupado="Ingresando…">{{ ico("box-arrow-right") }}Ingresar</button>
   </form>
+  <ul class="garantias"><li>{{ ico("lock") }}Cada custodio ve solo lo suyo</li><li>{{ ico("clock-history") }}Actividad registrada</li><li>{{ ico("patch-check") }}Informes verificables</li></ul>
   <p class="suave">¿Primera vez? <a href="/activar">Active su cuenta</a> con el código que le entrega la Unidad de Bienes.</p>
 </section>
 {% endblock %}

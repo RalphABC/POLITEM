@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block titulo %}Mis bienes{% endblock %}
 {% block contenido %}
-<h1>Mis bienes asignados</h1>
-<p class="suave">Información de la exportación de eSByE a su nombre. Solo usted y la Unidad de Bienes pueden verla; cada consulta queda registrada.</p>
+<div class="heroe rev"><div><h1>Mis bienes asignados</h1>
+<p>Información de la exportación de eSByE a su nombre. Solo usted y la Unidad de Bienes pueden verla; cada consulta queda registrada.</p></div></div>
 {% include "_kpis.html" %}
 {% if avisos %}
-<section class="tarjeta">
+<section class="tarjeta rev">
   <h2>Fechas de entrega y devolución</h2>
   <ul class="lista">{% for a in avisos %}
     <li><span class="chip {{ 'e-malo' if a.vencido else 'e-regular' }}">{{ 'Vencido' if a.vencido else 'Próximo' }}</span>
@@ -14,7 +14,7 @@
   </ul>
 </section>
 {% endif %}
-<section class="tarjeta">
+<section class="tarjeta rev">
   <h2>Consultar o generar un informe</h2>
   <form method="post" action="/informes" class="fila">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="custodio_id" value="{{ user.id }}">
@@ -23,10 +23,10 @@
     <button class="btn">Generar</button>
   </form>
 </section>
-<section class="tarjeta">
+<section class="tarjeta rev">
   <h2>Listado de bienes</h2>
   <div id="tabla-bienes" hx-get="{{ base }}" hx-trigger="load" hx-swap="outerHTML">Cargando…</div>
 </section>
-{% if informes %}<section class="tarjeta"><h2>Mis informes recientes</h2>
+{% if informes %}<section class="tarjeta rev"><h2>Mis informes recientes</h2>
   <ul class="lista">{% for i in informes %}<li><a href="/informes/{{ i.id }}">{{ TIPOS[i.tipo] }}</a> <small>{{ i.creado_en|fecha }} · {{ 'revisado' if i.estado=='revisado' else 'borrador' }}</small></li>{% endfor %}</ul></section>{% endif %}
 {% endblock %}
